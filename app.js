@@ -176,10 +176,21 @@ async function start() {
   render();
   if (location.hash) route();
 }
-function persist() {
-  if (!db) return;
+let latestNotice = 0;
+function persist(message) {
+  if (!db) {
+    if (message) warn();
+    return;
+  }
   try {
     const tx = db.transaction("profiles", "readwrite");
+    if (message) {
+      const revision = ++latestNotice;
+      notify(t("Saving on this device…", "שומר במכשיר…"));
+      tx.oncomplete = () => {
+        if (db && revision === latestNotice) notify(message);
+      };
+    }
     tx.onabort = () => {
       db = null;
       warn();
@@ -303,10 +314,9 @@ function talk() {
 }
 function log(e) {
   dog().entries.unshift({ ...e, id: key(), date: Date.now() });
-  persist();
+  persist(t("Saved in the journal", "נשמר ביומן"));
   close();
   panel();
-  notify(t("Saved in the journal", "נשמר ביומן"));
 }
 function dogs() {
   modal(
@@ -583,10 +593,9 @@ function useVoice() {
   }
   dog().voices[k] = clip.pcm;
   pinWord(k, true);
-  persist();
   close();
   panel();
-  notify(
+  persist(
     t(
       "Voice saved. Tap the word to try it.",
       "הקול נשמר. לחצו על המילה להשמעה.",

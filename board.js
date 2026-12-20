@@ -36,7 +36,6 @@ function pinWord(k, include) {
   if (include) list.add(k);
   else list.delete(k);
   dog().pins = [...list];
-  persist();
 }
 const sources = {
   comprehension: [
@@ -618,6 +617,7 @@ function boardAction(action, id, btn) {
     case "pin": {
       const y = sheet.scrollTop;
       pinWord(id, !pins().includes(id));
+      persist();
       panel();
       btn.outerHTML = pinButton(id);
       sheet.scrollTop = y;
