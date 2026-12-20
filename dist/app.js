@@ -47,6 +47,15 @@ const fresh = (name = "") => ({
 const dog = () => state.dogs.find((d) => d.id === state.active);
 const dogName = (d) => esc(d.name || t("My dog", "הכלב שלי"));
 const icons = {
+  info: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 11v6m0-10v.3",
+  toy: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M4 6q10 0 10 15M10 3q0 11 10 15",
+  door: "M2 21h20M5 21V3h14v18M15 12h.1",
+  bowl: "M2 13h20l-3 7H5zM9 7l3-5 3 5a3 3 0 11-6 0",
+  eye: "M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 11-6 0 3 3 0 016 0",
+  paw: "M5 17q7-13 14 0 2 5-7 3-9 2-7-3ZM6 10a2 2 0 11-4 0 2 2 0 014 0M11 5a2 2 0 11-4 0 2 2 0 014 0M17 5a2 2 0 11-4 0 2 2 0 014 0M22 10a2 2 0 11-4 0 2 2 0 014 0",
+  heart: "M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5Z",
+  route: "M3 21q-1-8 8-8t8-9M14 4h5v5M5 18l-2 3-2-3",
+
   mic: "M9 5a3 3 0 016 0v6a3 3 0 01-6 0z M5 10v1a7 7 0 0014 0v-1M12 18v4m-3 0h6",
   talk: "M2 9v6m5-10v14m5-17v20m5-16v12m5-9v6",
   listen:
@@ -82,11 +91,15 @@ const base = () => ({
   bed: t("Bedtime", "לישון"),
 });
 const names = () => ({
-  ...base(),
+  ...Object.fromEntries(
+    Object.entries(WORDS).map(([k, v]) => [k, v[he ? 1 : 0]]),
+  ),
   ...Object.fromEntries(dog().custom.map((c) => [c.id, c.name])),
 });
 const letters = (k) => esc(names()[k] || k);
 const replies = () => ({
+  approach: t("Came closer", "התקרב"),
+  action: t("Did the action", "ביצע את הפעולה"),
   look: t("Looked at me", "הסתכל עליי"),
   toy: t("Went to a toy", "ניגש לצעצוע"),
   door: t("Went to the door", "ניגש לדלת"),
@@ -94,7 +107,7 @@ const replies = () => ({
   rest: t("Settled down", "נשכב לנוח"),
   sound: t("Made a sound", "השמיע קול"),
   none: t("No change", "ללא שינוי"),
-  left: t("Moved away", "התרחק"),
+  left: t("Withdrew or froze", "התרחק או קפא"),
   other: t("Something else", "משהו אחר"),
 });
 const contexts = () => ({
@@ -120,7 +133,17 @@ const titles = () => ({
 const art = (k) =>
   k in base()
     ? `<img class="spot" alt="" src="media/${k}.webp">`
-    : I("talk", 60);
+    : I(
+        {
+          fun: "toy",
+          go: "route",
+          skills: "paw",
+          social: "heart",
+          food: "bowl",
+          care: "heart",
+        }[WORDS[k]?.[2]] || "talk",
+        52,
+      );
 function notify(msg) {
   $("toast").textContent = msg;
   $("toast").classList.add("on");
@@ -129,6 +152,7 @@ function notify(msg) {
 }
 async function start() {
   Sound.boot();
+  window.speechSynthesis?.getVoices?.();
   try {
     db = await new Promise((ok, no) => {
       const req = indexedDB.open("dogchat.local.1", 1);
@@ -176,6 +200,8 @@ function warn() {
 }
 function hush() {
   generation++;
+  switchesArmed = false;
+  stopSpeech();
   Sound.cancel();
   Sound.stop();
   sheet.querySelector("video")?.pause();
@@ -220,10 +246,10 @@ function render() {
   header();
   $("hero").innerHTML =
     `<div><h1>${t("Talk to<br>your <em>dog.</em>", "לדבר עם<br><em>הכלב שלך.</em>")}</h1>
- <p>${t("Play familiar words in your own voice. Listen to your dog and learn what a reply looks like.", "משמיעים מילים מוכרות בקול שלכם, מקשיבים לכלב ולומדים לזהות איך הוא מגיב.")}</p>
- <div class="row"><a href="#talk" class="sun">${I("talk", 23)}${t("Start talking", "בואו נתחיל")}</a>${b("film", t("Watch the guide", "צפו במדריך"), "film", "plain watch")}</div></div>`;
+ <p>${t("Offer a game in your own voice, or start with something your dog just did.", "הציעו משחק בקול שלכם או התחילו ממה שהכלב עשה עכשיו.")}</p>
+ <div class="row"><a href="#play" class="sun">${I("talk", 23)}${t("Play together", "לשחק יחד")}</a><a href="#listen" class="plain watch">${I("listen")}${t("My dog’s turn", "תור הכלב")}</a></div></div>`;
   $("foot").innerHTML =
-    `<span id="warning">${I("lock", 16)}${db ? t("Recordings and notes stay in this browser.", "הקלטות ורשומות נשמרות בדפדפן הזה בלבד.") : t("Temporary session. Changes disappear on close.", "השינויים ייעלמו בסגירת הלשונית.")}</span><div class="row">${b("about", t("How it works", "איך זה עובד"), "", "plain")}${b("science", t("The research", "המחקר"), "", "plain")}<a href="https://yonidavidson.github.io/batchat/" target="_blank" rel="noopener">BatChat</a></div>`;
+    `<span id="warning">${I("lock", 16)}${db ? t("Recordings and notes stay in this browser.", "הקלטות ורשומות נשמרות בדפדפן הזה בלבד.") : t("Temporary session. Changes disappear on close.", "השינויים ייעלמו בסגירת הלשונית.")}</span><div class="row wrapline">${b("film", t("Watch the guide", "צפו במדריך"), "film", "plain")}${b("about", t("How it works", "איך זה עובד"), "", "plain")}${b("science", t("The research", "המחקר"), "", "plain")}<a href="https://yonidavidson.github.io/batchat/" target="_blank" rel="noopener">BatChat</a></div>`;
   panel();
 }
 function panel() {
@@ -239,7 +265,19 @@ function panel() {
 function route() {
   const want = location.hash.slice(1);
   if (want === "home" || !want) {
+    close();
     window.scrollTo(0, 0);
+    return;
+  }
+  if (want === "play") {
+    gameIntro();
+    return;
+  }
+  if (want === "words") {
+    tab = "talk";
+    panel();
+    $("lab").scrollIntoView({ block: "start" });
+    directory(true);
     return;
   }
   if (want === "research") {
@@ -261,79 +299,7 @@ function volume() {
   return `<label class="volume">${I("volume", 19)}<input type="range" id="volume" aria-label="${t("Volume", "עוצמה")}" min="5" max="85" step="5" value="${Math.round(level * 100)}"><output id="amount">${Math.round(level * 100)}%</output></label>`;
 }
 function talk() {
-  return `<div class="heading"><div><h2>${t("Soundboard", "לוח מילים")}</h2><p>${t("Tap a word to play it, or use the mic to record your own voice.", "לחצו על מילה לדוגמה באנגלית או על המיקרופון להקלטת המילה בעברית.")}</p></div>${volume()}</div>
- <div class="tiles">${Object.keys(names())
-   .map((k) => {
-     let own = dog().voices[k];
-     return `<article class="tile ${k in base() ? k : "mine"}">
- <button class="say" data-act="say:${k}" aria-label="${t("Play", "השמעת")} · ${letters(k)}">${art(k)}<span>${I("play", 16)}${letters(k)}</span></button>
- ${b("record:" + k, own ? t("My voice", "בקול שלי") : t("Record voice", "הקלטת קול"), "mic", "rec" + (own ? " own" : ""), `aria-label="${t("Record voice", "הקלטת קול")} · ${letters(k)}"`)}</article>`;
-   })
-   .join(
-     "",
-   )}</div><div class="row under">${b("add", t("Add a word", "הוספת מילה"), "plus", "outline")}<p>${t("Keep volume low. Stop if your dog stiffens or moves away.", "התחילו בעוצמה נמוכה עם כלב אחד. אם הכלב נדרך או מתרחק, עצרו.")}</p></div>
- <details><summary>${t("Trying this for the first time?", "בפעם הראשונה?")}</summary><p>${t("Try “Play” just before a game you can offer. Pause for a few seconds and watch without pointing. Then offer the toy, even if nothing changed. New words take practice. Always leave water available.", "נסו את המילה ״לשחק״ לפני משחק. חכו כמה שניות בלי להצביע ואז הציעו צעצוע גם אם לא הייתה תגובה. מילים חדשות דורשות תרגול. השאירו מים זמינים תמיד.")}</p><p>${t("The built-in examples use a synthetic English voice. Record your usual words in any language.", "דוגמאות ברירת המחדל מושמעות באנגלית בקול מלאכותי. הקליטו את המילים המוכרות לכלב בכל שפה.")} </p></details>`;
-}
-function askWord(k) {
-  let voice = dog().voices[k],
-    word = letters(k);
-
-  const source = voice ? "own" : "demo";
-  const cue =
-    {
-      play: t("Offer a game with a familiar toy.", "הציעו משחק בצעצוע מוכר."),
-      outside: t(
-        "Offer a chance to go outside safely.",
-        "אפשרו יציאה בטוחה החוצה.",
-      ),
-      water: t(
-        "Check that fresh water is available.",
-        "ודאו שיש מים טריים זמינים.",
-      ),
-      bed: t(
-        "Give your dog a quiet place to rest.",
-        "אפשרו לכלב לנוח במקום שקט.",
-      ),
-    }[k] || t("Follow through with the activity.", "הציעו את הפעילות המתאימה.");
-  modal(
-    `<span class="wordTitle">${art(k)}${word}</span>`,
-    `<div id="playing" role="status">${t("Playing once…", "משמיעים פעם אחת…")}</div>
- <p>${t("Pause and watch without pointing.", "חכו רגע והביטו בלי להצביע.")} ${cue}</p>
- <h3>${t("What did you notice first?", "מה ראיתם קודם?")}</h3>
- <div class="picks">${Object.entries(replies())
-   .map(([a, name]) => b("reply:" + a, name, "", "pick"))
-   .join("")}</div>
- <p class="small">${t("If your dog turns away, give them space.", "אם הכלב מתרחק, תנו לו מרחב.")}</p>
- <input id="note" maxlength="160" placeholder="${t("Optional note", "הערה (לא חובה)")}" aria-label="${t("Note", "הערה")}">
- <div class="row end">${b("close", t("Skip", "דילוג"), "", "plain")}${b("log", t("Save reply", "שמירת תגובה"), "check", "primary", 'id="log" disabled')}</div>`,
-  );
-  trial = { kind: "word", k, word: names()[k], source };
-  const n = generation;
-  Sound.play(voice || "voice/" + k + ".mp3", level, () => {
-    if (n === generation)
-      $("playing").textContent = t("Your dog’s turn", "עכשיו תור הכלב");
-  })
-    .then(() => {
-      if (
-        n === generation &&
-        $("playing")?.textContent === t("Playing once…", "משמיעים פעם אחת…")
-      )
-        $("playing").innerHTML = b(
-          "stop",
-          t("Stop sound", "עצירת שמע"),
-          "stop",
-          "plain",
-        );
-    })
-    .catch(() => {
-      if (n === generation) {
-        $("playing").textContent = t(
-          "Audio unavailable. Say the word yourself.",
-          "אין שמע. אמרו את המילה בעצמכם.",
-        );
-        trial.source = "live";
-      }
-    });
+  return board();
 }
 function log(e) {
   dog().entries.unshift({ ...e, id: key(), date: Date.now() });
@@ -416,7 +382,7 @@ function plot(canvas, pcm) {
   }
 }
 function listen() {
-  return `<div class="heading"><div><h2>${t("Listen to your dog", "להקשיב לכלב")}</h2><p>${t("Catch a sound that happens naturally. There’s no need to prompt a bark.", "הקליטו קול שהכלב משמיע באופן טבעי. אין צורך לעודד נביחות.")}</p></div></div>
+  return `${signalPanel()}<div class="heading clipHeading"><div><h2>${t("Save a sound", "שמירת צליל")}</h2><p>${t("Catch a sound that happens naturally. There’s no need to prompt a bark.", "הקליטו קול שהכלב משמיע באופן טבעי. אין צורך לעודד נביחות.")}</p></div></div>
  <div class="duo"><div class="console"><div class="row spread"><strong>${t("Microphone", "מיקרופון")}</strong><span dir="ltr">0:00 / 0:06</span></div>
  <canvas id="scope" aria-label="${t("Waiting for audio", "בהמתנה לשמע")}"></canvas>
  <div class="row">${b("captureDog", t("Record sound", "הקלטת צליל"), "mic", "sun")}${b("import", t("Open audio", "פתיחת קובץ"), "", "light")}</div>
@@ -430,7 +396,7 @@ function record(k) {
   clip = null;
   const isWord = !!k;
   const has = isWord && dog().voices[k],
-    example = k in base();
+    example = k in WORDS;
   modal(
     isWord ? letters(k) : t("Add a word", "הוספת מילה"),
     `<p>${t("Say the word the way you do at home. Use any language.", "אמרו את המילה כמו בבית. אפשר להקליט בכל שפה.")}</p>
@@ -551,7 +517,10 @@ function review(x, demo = false) {
         `<label>${t("What was happening?", "מה קרה באותו רגע?")}<select id="context">${Object.entries(
           contexts(),
         )
-          .map(([v, n]) => `<option value="${v}">${n}</option>`)
+          .map(
+            ([v, n]) =>
+              `<option value="${v}" ${v === "unknown" ? "selected" : ""}>${n}</option>`,
+          )
           .join("")}</select></label>
  <input id="note" maxlength="160" placeholder="${t("Optional note", "הערה (לא חובה)")}" aria-label="${t("Note", "הערה")}"><div class="row wrapline">${b("saveClip", t("Save clip", "שמירת הקלטה"), "check", "primary")}${b("answer", t("Save & reply", "שמירה ומענה"), "talk", "outline")}</div>`);
 }
@@ -613,6 +582,7 @@ function useVoice() {
     dog().custom.push({ id: k, name: s });
   }
   dog().voices[k] = clip.pcm;
+  pinWord(k, true);
   persist();
   close();
   panel();
@@ -627,6 +597,7 @@ function choice() {
   const last = dog().entries.find((e) => e.kind === "choice");
   const side = last ? !last.toyLeft : true;
   return `<div class="heading"><div><h2>${t("Toy or leash?", "צעצוע או רצועה?")}</h2><p>${t("Offer two activities you can do now. Your dog can choose either one or neither.", "הציעו שתי פעילויות שזמינות עכשיו. מותר גם לא לבחור.")}</p></div></div>
+ <div class="switchIntro">${b("switches", t("Use two physical switches", "שימוש בשני מתגים פיזיים"), "choice", "outline")}<span class="small">${t("Optional · keyboard keys 1 and 2", "לבחירה · מקשי הספרות 1 ו־2")}</span></div>
  <div class="duo"><div><div class="objects" dir="ltr">${(side ? ["play", "outside"] : ["outside", "play"]).map((a, i) => `<div class="${a}">${art(a)}<b>${choices()[a]}</b><span>${i ? t("Right", "ימין") : t("Left", "שמאל")}</span></div>`).join("")}</div>
  <p>${last ? t("The sides have switched since your last round.", "המיקומים התחלפו מאז הפעם הקודמת.") : t("Use the real objects. Keep the phone in your hand.", "השתמשו בחפצים עצמם. השאירו את הטלפון ביד.")}</p></div>
  <div><h3>${t("Which did your dog approach first?", "למה הכלב ניגש קודם?")}</h3><p>${t("Set them apart at equal distance. Step back without pointing or speaking. Wait a moment, then offer the chosen activity. If your dog hesitates, stop here.", "הניחו את החפצים בנפרד ובמרחק שווה. התרחקו בלי להצביע או לדבר. המתינו רגע והציעו את הפעילות שנבחרה. אם הכלב מהסס, עצרו כאן.")}</p>
@@ -652,8 +623,20 @@ function journal() {
   const sums = Array.from(new Set(words.map((e) => e.k)))
     .map((k) => {
       const group = words.filter((e) => e.k === k);
+      const offers = group.filter((e) => e.outcome && e.outcome !== "skipped");
+      const participation = offers.filter((e) => e.outcome === "joined").length;
       return (
         `<h3>${esc(group[0].word)} · ${group.length}</h3>` +
+        (offers.length
+          ? bar(
+              t("Joined after offer", "הצטרף אחרי ההצעה"),
+              participation,
+              offers.length,
+            )
+          : "") +
+        "<small>" +
+        t("First response", "תגובה ראשונה") +
+        "</small>" +
         Object.entries(replies())
           .map(([a, v]) => {
             const n = group.filter((e) => e.reply === a).length;
@@ -677,7 +660,7 @@ function journal() {
    !entries.length
      ? `<div class="empty"><h3>${t("Your first conversation starts with a word.", "השיחה הראשונה מתחילה במילה.")}</h3><p>${t("Try a word and save what happens. You can also record a sound or offer a choice.", "השמיעו מילה ושמרו את התגובה. אפשר גם להקליט צליל או להציע בחירה.")}</p><a href="#talk" class="primary">${titles().talk}</a></div>`
      : `<div class="duo journal"><div><h3>${t("Recent entries", "רשומות אחרונות")}</h3>${entries.map(entry).join("")}</div>
- <div class="stats"><h3>${t("Patterns so far", "דפוסים עד כה")}</h3><p>${t("Counts include quiet moments. They describe these sessions only.", "הספירה כוללת גם רגעים שקטים ומתארת רק את המפגשים האלו.")}</p>${sums + spread || t("Save a word response or a choice to see counts.", "שמרו תגובה למילה או בחירה כדי לראות ספירה.")}</div></div>`
+ <div class="stats"><h3>${t("Patterns so far", "דפוסים עד כה")}</h3><p>${t("First responses include quiet moments. Participation counts only offers with a recorded outcome.", "תגובות ראשונות כוללות רגעים שקטים. השתתפות נספרת רק בהצעות עם תוצאה מתועדת.")}</p>${sums + spread || t("Save a word response or a choice to see counts.", "שמרו תגובה למילה או בחירה כדי לראות ספירה.")}</div></div>`
  }`;
 }
 function bar(v, n, m) {
@@ -687,21 +670,23 @@ function entry(e) {
   const { kind, id } = e;
   const s =
     kind === "word"
-      ? esc(e.word) + " · " + replies()[e.reply]
-      : kind === "choice"
-        ? titles().choice + " · " + choices()[e.reply]
-        : t("Sound", "צליל") + " · " + contexts()[e.context];
+      ? (signalName(e) ? signalName(e) + " · " : "") +
+        esc(e.word) +
+        " · " +
+        replies()[e.reply] +
+        (e.outcome ? " · " + outcomes()[e.outcome] : "")
+      : kind === "sign"
+        ? signalName(e) + " · " + t("No word offered", "ללא מילה")
+        : kind === "choice"
+          ? titles().choice + " · " + choices()[e.reply]
+          : t("Sound", "צליל") + " · " + contexts()[e.context];
   const desc =
     kind === "choice"
       ? e.toyLeft
         ? t("Toy on left", "צעצוע משמאל")
         : t("Toy on right", "צעצוע מימין")
       : kind === "word"
-        ? {
-            own: t("My voice", "בקול שלי"),
-            live: t("Spoken", "דיבור"),
-            demo: t("English sample", "דוגמה באנגלית"),
-          }[e.source]
+        ? modeNames()[e.source]
         : "";
   return `<div class="entry"><div class="row spread"><strong>${s}</strong>${b("delete:" + id, "", "bin", "circle", label(t("Delete entry", "מחיקת רשומה")))}</div><small>${stamp(e.date)} ${desc}</small>
  ${e.note ? `<p dir="auto">${esc(e.note)}</p>` : ""}${kind === "clip" ? details(e.features) + `<div class="row">${b("hear:" + id, t("Play quietly", "השמעה חלשה"), "play", "plain")}${b("wav:" + id, "WAV", "save", "plain")}</div>` : ""}</div>`;
@@ -719,7 +704,7 @@ function about() {
     t("How it works", "איך זה עובד"),
     `<p>${t("Use a shared routine to start a conversation. Try one dog at a time, in a quiet place, with room to walk away.", "מתחילים בשגרה משותפת. נסו עם כלב אחד בכל פעם, במקום שקט עם מרחב להתרחק.")}</p>
  <h3>${titles().talk}</h3><p>${t("Record “Play” in your usual voice. Tap it once at low volume. Pause, notice the first response and offer the toy. You can also use our built-in English examples.", "הקליטו ״לשחק״ בקול הרגיל שלכם. השמיעו פעם אחת בעוצמה נמוכה. המתינו, שימו לב לתגובה והציעו את הצעצוע. יש גם דוגמאות באנגלית.")}</p>
- <h3>${titles().listen}</h3><p>${t("Record up to six seconds and note the setting. Similar sounds may occur for different reasons. DogChat cannot translate barks or read emotions.", "הקליטו עד שש שניות ותעדו את המצב. צלילים דומים מופיעים בהקשרים שונים. אין אפשרות לתרגם נביחות או לקרוא רגשות.")}</p>
+ <h3>${titles().listen}</h3><p>${t("Select something your dog did, offer a familiar activity and note whether your dog joined in.", "בחרו מחווה שראיתם, הציעו פעילות מוכרת ותעדו אם הכלב הצטרף.")}</p><p>${t("Record up to six seconds and note the setting. Similar sounds may occur for different reasons. DogChat cannot translate barks or read emotions.", "הקליטו עד שש שניות ותעדו את המצב. צלילים דומים מופיעים בהקשרים שונים. אין אפשרות לתרגם נביחות או לקרוא רגשות.")}</p>
  <h3>${titles().choice}</h3><p>${t("Offer a toy and leash. Let your dog approach either object or leave. Keep the phone out of reach. Stop if your dog freezes, stiffens or moves away.", "הציעו צעצוע ורצועה. תנו לכלב לגשת לחפץ או לעזוב. השאירו את הטלפון מחוץ להישג יד. עצרו אם הכלב קופא, נדרך או מתרחק.")}</p>
  <h3>${titles().journal}</h3><p>${t("Saved clips, words and names stay in this browser. Anyone using this browser profile can see them. Clearing site data erases them. Export notes or download individual WAV clips before clearing.", "שמות, מילים וצלילים נשמרים בדפדפן זה בלבד וגלויים למשתמשים בו. ניקוי נתוני האתר מוחק אותם. לפני כן אפשר לייצא רשומות ולהוריד הקלטות בנפרד.")}</p>
  <div class="row wrapline">${b("film", t("Watch the guide", "צפו במדריך"), "film", "primary")}${b("science", t("The research", "המחקר"), "", "plain")}</div>`,
@@ -729,7 +714,7 @@ function science() {
   modal(
     t("What the research found", "מה המחקר מצא"),
     `<p>${t("In a 2024 study, dogs already using soundboards showed more play-related or outside-related behavior after hearing the matching word. This does not establish that dogs understand sentences or that a new dog knows these words.", "במחקר מ־2024 כלבים שכבר השתמשו בלוחות מילים הראו יותר התנהגות הקשורה למשחק או ליציאה כששמעו את המילה המתאימה. אין מכאן הוכחה להבנת משפטים או להיכרות של כלב חדש עם המילים.")}</p>
- <h3>${t("Explore the recorded trials", "בדקו את התצפיות")}</h3><div class="row"><select id="mode" aria-label="${t("Source", "מקור")}"><option value="Press">${t("Button press", "לחיצה")}</option><option value="Speak">${t("Spoken", "דיבור")}</option></select><select id="cue" aria-label="${t("Word", "מילה")}"><option>Play</option><option>Outside</option><option>Food</option><option>Daxing</option></select></div><div id="bars"></div>
+ ${researchGuide()}<h3>${t("Explore the recorded trials", "בדקו את התצפיות")}</h3><div class="row"><select id="mode" aria-label="${t("Source", "מקור")}"><option value="Press">${t("Button press", "לחיצה")}</option><option value="Speak">${t("Spoken", "דיבור")}</option></select><select id="cue" aria-label="${t("Word", "מילה")}"><option>Play</option><option>Outside</option><option>Food</option><option>Daxing</option></select></div><div id="bars"></div>
  <p class="small">${t("Counts show trials with at least one behavior toward each target. A trial can appear in several bars. Only 287 trials with listed events are represented. Missing trials are excluded. “Daxing” was a made-up comparison word. The authors used a separate statistical model.", "הנתונים מראים בכמה ניסיונות הופיעה לפחות התנהגות אחת לכיוון כל יעד. ניסיון יכול להיספר בכמה שורות. נכללו רק 287 ניסיונות עם אירועים בקובץ. ״Daxing״ הייתה מילת השוואה מומצאת. החוקרים השתמשו במודל סטטיסטי נפרד.")}</p>
  <h3>${t("How clips are compared", "איך משווים הקלטות")}</h3><p>${t("The browser compares energy in six frequency bands, the shape of the volume over time, duration and bursts. Voices, rooms and microphones affect the result. The nearest example is a listening aid with no validated meaning.", "הדפדפן משווה אנרגיה בשישה תחומי תדר, מעטפת עוצמה, משך ומספר מקטעים. דיבור, חדרים ומיקרופונים משפיעים. הדוגמה הקרובה נועדה להאזנה בלבד ואין לה פירוש מוכח.")} <span dir="ltr">${Sound.engine()} · 16 kHz</span></p>
  <div class="sources"><a href="https://doi.org/10.1371/journal.pone.0307189">Bastos et al. (2024) · PLOS ONE</a><a href="https://github.com/znhoughton/comprehension">Study data · GitHub</a><a href="https://pubmed.ncbi.nlm.nih.gov/19596426/">Molnár et al. (2009) · Bark discrimination</a><a href="https://avsab.org/resources/position-statements/">AVSAB · Humane training</a></div>`,
@@ -787,7 +772,8 @@ document.addEventListener("click", (e) => {
       close();
       break;
     case "stop":
-      Sound.stop();
+      hush();
+      trial.source = "stopped";
       $("playing").textContent = t("Stopped", "נעצר");
       break;
     case "dogs":
@@ -836,24 +822,13 @@ document.addEventListener("click", (e) => {
       go("talk");
       break;
     case "say":
-      askWord(id);
+      converse(id);
       break;
     case "reply":
-      trial.reply = id;
-      document
-        .querySelectorAll(".picks .pick")
-        .forEach((el) => el.setAttribute("aria-pressed", el === btn));
-      $("log").disabled = false;
-      if (id === "left") {
-        Sound.stop();
-        $("playing").textContent = t(
-          "Stop here and give your dog space.",
-          "עצרו ותנו לכלב מרחב.",
-        );
-      }
+      firstReply(id, btn);
       break;
     case "log":
-      if (trial.reply) log({ ...trial, note: $("note").value.trim() });
+      if (trial.reply) followThrough();
       break;
     case "record":
       record(id);
@@ -895,6 +870,10 @@ document.addEventListener("click", (e) => {
         ),
         () => {
           delete dog().voices[id];
+          if (!WORDS[id]) {
+            pinWord(id, false);
+            if (dog().pair?.includes(id)) delete dog().pair;
+          }
           dog().custom = dog().custom.filter((c) => c.id !== id);
           persist();
           close();
@@ -928,7 +907,8 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "saveClip":
-    case "answer":
+    case "answer": {
+      const setting = $("context").value;
       log({
         kind: "clip",
         context: $("context").value,
@@ -936,13 +916,15 @@ document.addEventListener("click", (e) => {
         pcm: clip.pcm,
         features: clip.features,
       });
-      if (action === "answer") go("talk");
+      if (action === "answer")
+        suggest({ context: setting, clipId: dog().entries[0].id });
       break;
+    }
     case "choose":
       log({ kind: "choice", reply: id, toyLeft: !!Number(side) });
       modal(
         choices()[id],
-        `<p>${id === "play" ? t("Offer a game with the toy.", "הציעו משחק בצעצוע.") : id === "outside" ? t("Offer a safe outing if your dog is comfortable.", "אם הכלב נינוח, הציעו טיול בטוח.") : t("Let your dog be. No need to repeat the choice.", "תנו לכלב לנוח. אין צורך לחזור על הבחירה.")}</p>${b("close", t("Done", "סיום"), "check", "primary")}`,
+        `<p>${id === "play" ? t("Offer a game with the toy.", "הציעו משחק בצעצוע.") : id === "outside" ? t("Offer a safe outing if your dog is comfortable.", "אם הכלב נינוח, הציעו טיול בטוח.") : t("Let your dog be. No need to repeat the choice.", "תנו לכלב לנוח. אין צורך לחזור על הבחירה.")}</p><div class="row wrapline">${["play", "outside"].includes(id) ? b("choiceOffer:" + id, modeNames()[playMode(id)] + " · " + letters(id), "talk", "primary") : ""}${b("close", t("Done", "סיום"), "check", "soft")}</div>`,
       );
       break;
     case "hear":
@@ -976,7 +958,7 @@ document.addEventListener("click", (e) => {
         JSON.stringify(
           {
             dog: dog().name,
-            version: 1,
+            version: 2,
             entries: dog().entries.map(({ pcm, ...rest }) => rest),
           },
           null,
@@ -985,19 +967,32 @@ document.addEventListener("click", (e) => {
         "application/json",
       );
       break;
+    case "round":
+      gameRound(id, side);
+      break;
+    case "openBoard":
+      close();
+      go("talk");
+      break;
+    default:
+      boardAction(action, id, btn);
   }
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    if (busy) close();
+    if (busy || switchesArmed) close();
     else if (!$("guide")) hush();
   }
 });
 window.addEventListener("pagehide", hush);
 start();
 
-if ("serviceWorker" in navigator && location.protocol === "https:") {
+if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () =>
     navigator.serviceWorker.register("./sw.js").catch(() => {}),
   );
 }
+
+window.speechSynthesis?.addEventListener?.("voiceschanged", () => {
+  if (he && state && tab === "talk" && !sheet.open) panel();
+});

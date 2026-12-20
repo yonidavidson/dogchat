@@ -43,7 +43,8 @@ const wav = new DataView(Sound.wav(x));
 assert.equal(wav.getUint32(24, true), 16000);
 assert.equal(wav.getUint32(40, true), 192000);
 assert.equal(wav.getUint32(4, true), wav.byteLength - 8);
-for (const name of ["play", "outside", "bed", "water"]) {
+import words from "../dist/words.js";
+for (const name of Object.keys(words)) {
   const data = execFileSync("ffmpeg", [
     "-loglevel",
     "error",
@@ -65,5 +66,5 @@ for (const name of ["play", "outside", "bed", "water"]) {
   assert(pcm.length < 32000);
 }
 console.log(
-  "Audio checks passed for six frequency bands, amplitude, pauses, silence, impulses, memory boundary, WAV, and four recorded cues.",
+  "Audio checks passed for six frequency bands, amplitude, pauses, silence, impulses, memory boundary, WAV, and all recorded cues.",
 );

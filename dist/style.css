@@ -1258,3 +1258,517 @@ dialog a {
       url(media/meadow.webp) center top/116% auto no-repeat;
   }
 }
+
+/* Speaking, responding and looking up words */
+.boardtools,
+.otherway,
+.switchIntro,
+.switcher,
+.wordRow,
+.searchbar,
+#keyPair label,
+.waiting > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.boardtools,
+.otherway,
+.wordRow {
+  justify-content: space-between;
+}
+.boardtools,
+.switchIntro {
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.switcher {
+  background: #e6eee8;
+  border-radius: 30px;
+  gap: 3px;
+  padding: 4px;
+}
+.switcher button {
+  border-radius: 27px;
+  font-size: 0.94rem;
+  padding: 10px 17px;
+  color: #3c5a54;
+}
+.switcher [aria-pressed="true"] {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 5px #093f3321;
+}
+.boardtools .primary {
+  min-height: 48px;
+}
+.languageHint {
+  margin-bottom: 18px;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.tile .say {
+  flex: 1;
+}
+.tile .say bdi,
+.wordRow span,
+.options span,
+.waiting bdi {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tile .info {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--green);
+  border-radius: 50%;
+}
+.info svg {
+  width: 19px;
+  height: 19px;
+}
+.info:hover {
+  background: #ffffff85;
+}
+.tile.mine.fun {
+  background: #ffe8cf;
+}
+.mine.go {
+  background: #d6eee3;
+}
+.mine.social,
+.mine.care {
+  background: #eae4f8;
+}
+.mine.skills {
+  background: #ddecfa;
+}
+.say > svg {
+  stroke-width: 1.3;
+}
+.otherway {
+  background: #e6f2ed;
+  border-radius: 22px;
+  padding: 22px 30px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.otherway p {
+  margin-top: 5px;
+}
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.signal {
+  background: #e3f1e9;
+  padding: 16px 17px;
+  min-height: 72px;
+  border-radius: 16px;
+  justify-content: flex-start;
+  text-align: start;
+  gap: 14px;
+}
+.signal svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.55;
+}
+.signal:nth-child(3),
+.signal:nth-child(4) {
+  background: #e3edf8;
+}
+.signal:first-child,
+.signal:nth-child(5) {
+  background: #ffeace;
+}
+.signal:nth-child(6) {
+  background: #ebe5f4;
+}
+.signal:last-child {
+  background: transparent;
+  border: 1px solid #bfd2cb;
+}
+.signal:hover {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.clipHeading {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 32px;
+}
+.clipHeading h2 {
+  font-size: 1.8rem;
+}
+#sheet.wide {
+  width: min(670px, 95vw);
+}
+.searchbar {
+  position: sticky;
+  top: -2px;
+  z-index: 1;
+  background: var(--milk);
+  gap: 8px;
+}
+#shelf {
+  width: 39%;
+  font-size: 1rem;
+}
+#lookup {
+  flex: 1;
+}
+.wordRow {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+  gap: 6px;
+}
+.wordRow > button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: start;
+  font-size: 1.07rem;
+  padding-block: 7px;
+}
+.wordRow > button:first-child:hover {
+  color: var(--green);
+}
+.wordRow .spot,
+.wordRow svg:first-child {
+  height: 42px;
+  width: 42px;
+  flex: none;
+}
+.wordRow svg:first-child {
+  padding: 7px;
+  color: var(--green);
+}
+.wordRow button:last-child svg {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+}
+.wordRow small,
+.options small {
+  display: block;
+  line-height: 1.3;
+  font-weight: 480;
+  font-size: 0.87rem;
+  margin-top: 4px;
+}
+.wordRow .outline,
+.wordRow .soft {
+  font-size: 0.92rem;
+  gap: 6px;
+  padding: 9px 15px;
+}
+#results {
+  padding-bottom: 10px;
+}
+.proof,
+.sourceCount,
+#follow,
+.waiting {
+  background: #e7f2ec;
+  padding: 16px;
+  border-radius: 17px;
+}
+#follow {
+  font-weight: 600;
+  line-height: 1.42;
+}
+.proof {
+  margin-top: 18px;
+}
+.proof p {
+  margin: 7px 0;
+}
+.sourceCount {
+  background: #fffcf6;
+  margin: 15px 0;
+}
+.sourceCount bdi {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.refs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.87rem;
+}
+.refs a {
+  min-height: 36px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.options button {
+  text-align: start;
+  border-radius: 15px;
+}
+#otherOffer + button {
+  flex: none;
+}
+.responses {
+  margin-block: 12px;
+}
+#playing + p {
+  margin: 3px 0 0;
+}
+#playing .plain {
+  color: var(--green);
+}
+kbd {
+  min-width: 40px;
+  display: inline-grid;
+  place-items: center;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 #abc7bc;
+  border: 1px solid #cee3db;
+  font: 700 1.25rem/1 DM;
+  padding: 9px;
+}
+.waiting {
+  display: grid;
+  gap: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.switchIntro {
+  gap: 10px;
+}
+#readyText {
+  margin: 12px 0 18px;
+}
+.switchIntro button {
+  font-size: 0.96rem;
+}
+[dir="rtl"] .wordRow,
+[dir="rtl"] .options {
+  line-height: 1.5;
+}
+[dir="rtl"] #otherOffer,
+[dir="rtl"] #shelf,
+[dir="rtl"] #keyPair select {
+  background-position: left 10px center !important;
+}
+@media (max-width: 760px) {
+  .signs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .signal {
+    font-size: 0.94rem;
+    gap: 9px;
+    padding: 12px;
+    min-height: 63px;
+  }
+  .signal svg {
+    width: 22px;
+    height: 22px;
+  }
+  .otherway {
+    padding: 20px;
+  }
+  .boardtools {
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  .boardtools .primary,
+  .switcher button {
+    font-size: 0.9rem;
+    padding: 10px 13px;
+    gap: 6px;
+  }
+  .switcher svg,
+  .boardtools .primary svg {
+    width: 17px;
+  }
+  .say .spot {
+    max-width: 70%;
+  }
+}
+@media (max-width: 540px) {
+  .talkHead {
+    margin-bottom: 13px;
+  }
+  .boardtools .primary,
+  .switcher button {
+    font-size: 0.87rem;
+    padding: 10px 12px;
+  }
+  .switcher button svg {
+    display: none;
+  }
+  .tile .info {
+    width: 41px;
+  }
+  .tile .info svg {
+    width: 17px;
+  }
+  #sheet .modalhead {
+    margin-bottom: 10px;
+  }
+  #sheet .wordTitle img,
+  #sheet .wordTitle svg {
+    width: 42px;
+    height: 42px;
+  }
+  .wordTitle {
+    gap: 7px;
+  }
+  .picks.responses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .responses .pick {
+    padding: 7px 6px;
+    line-height: 1.15;
+    font-size: 0.88rem;
+    min-height: 44px;
+    border-radius: 14px;
+  }
+  #follow {
+    font-size: 0.96rem;
+    padding: 13px;
+  }
+  .switchIntro .small {
+    font-size: 0.87rem;
+  }
+  #shelf {
+    padding-inline-start: 9px;
+    padding-inline-end: 30px !important;
+  }
+  #lookup {
+    padding-inline: 10px;
+  }
+  .wordRow > button:first-child {
+    font-size: 1rem;
+    gap: 7px;
+  }
+  .wordRow .outline,
+  .wordRow .soft {
+    padding: 9px 11px;
+  }
+  footer .row {
+    gap: 8px 14px;
+  }
+}
+@media (max-width: 405px) {
+  .boardtools .primary,
+  .switcher button {
+    font-size: 0.84rem;
+    padding-inline: 10px;
+  }
+  .boardtools .primary svg {
+    display: none;
+  }
+  #hero .row {
+    gap: 12px;
+  }
+  .signal {
+    font-size: 0.89rem;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .switcher button,
+  .boardtools .primary {
+    padding-inline: 7px;
+    font-size: 0.8rem;
+  }
+  .boardtools {
+    gap: 4px;
+  }
+  .switcher {
+    gap: 0;
+  }
+  .say .spot {
+    max-width: 62%;
+  }
+  #shelf {
+    width: 44%;
+  }
+  #hero .row {
+    gap: 8px;
+  }
+}
+
+.gamepic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffe8cf;
+  border-radius: 18px;
+  gap: 14px;
+  padding: 10px;
+}
+.gamepic img {
+  width: 90px;
+  height: 90px;
+}
+.gamepic h3 {
+  font-size: 1.9rem;
+  margin: 0;
+}
+.gameButtons {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.gameButtons button {
+  width: 100%;
+  border-radius: 18px;
+  min-height: 50px;
+}
+.proofText {
+  margin-top: 7px;
+  color: var(--muted);
+}
+.entry strong,
+.stats h3,
+.stats .bar,
+.match .bar {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.options button {
+  padding-inline: 9px;
+  gap: 7px;
+  justify-content: flex-start;
+}
+#sheet:has(#results) .modalhead {
+  margin-bottom: 6px;
+}
+@media (max-width: 415px) {
+  .options button {
+    font-size: 0.95rem;
+  }
+  .options small {
+    font-size: 0.8rem;
+  }
+  .gamepic img {
+    width: 80px;
+    height: 80px;
+  }
+}
