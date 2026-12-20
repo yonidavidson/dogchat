@@ -83,6 +83,7 @@ await go("talk");
 click("record:play");
 click("begin");
 click("use");
+assert(el("toast").textContent.includes("Storage unavailable"));
 assert(text().includes("My voice"));
 click("say:play");
 assert.equal(actions.at(-1).length, 900);

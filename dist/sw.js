@@ -1,6 +1,6 @@
 // The lab works offline after a successful install. Stream the optional film online.
 const prefix = "dogchat-lab-" + self.registration.scope + "-";
-const cacheName = prefix + "2";
+const cacheName = prefix + "3";
 const files = [
   "index.html",
   "app.js",
@@ -87,7 +87,8 @@ self.addEventListener("install", (e) => {
               }),
           ),
         ),
-      ),
+      )
+      .then(() => self.skipWaiting()),
   );
 });
 self.addEventListener("activate", (e) => {
