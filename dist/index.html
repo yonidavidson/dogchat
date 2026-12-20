@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>DogChat · A conversation with your dog</title>
+    <meta
+      name="description"
+      content="Record a familiar word, offer a choice and explore your dog's sounds. A bilingual listening lab that runs on your device."
+    />
+    <meta name="theme-color" content="#073e3b" />
+    <meta property="og:title" content="DogChat · Talk to your dog" />
+    <meta property="og:image" content="media/meadow.webp" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="preload" href="media/meadow.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="audio.js"></script>
+    <script defer src="study.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header><div class="wrap" id="head"></div></header>
+    <main>
+      <section id="home"><div class="wrap" id="hero"></div></section>
+      <div id="lab">
+        <nav><div class="wrap" id="nav"></div></nav>
+        <section class="wrap" id="workspace" tabindex="-1"></section>
+      </div>
+    </main>
+    <footer><div class="wrap" id="foot"></div></footer>
+    <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript
+      >This soundboard needs JavaScript to play and record audio.</noscript
+    >
+  </body>
+</html>
